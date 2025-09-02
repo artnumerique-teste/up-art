@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <title>AR PNG Viewer</title>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://cdn.rawgit.com/jeromeetienne/AR.js/2.2.1/aframe/build/aframe-ar.js"></script>
+    <style>
+      body { margin: 0; overflow: hidden; font-family: sans-serif; }
+      #fileInput {
+        position: fixed; top: 10px; left: 10px; z-index: 2;
+        background: white; padding: 5px; border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Choisir un fichier PNG -->
+    <input type="file" id="fileInput" accept="image/*">
+
+    <a-scene embedded arjs="sourceType: webcam;">
+      <!-- Marqueur Hiro -->
+      <a-marker preset="hiro">
+        <a-entity id="imageContainer"></a-entity>
+      </a-marker>
+      <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+      const fileInput = document.getElementById("fileInput");
+      const container = document.getElementById("imageContainer");
+
+      fileInput.addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            // Supprime ancienne image
+            while (container.firstChild) {
+              container.removeChild(container.firstChild);
+            }
+            // Crée une nouvelle image AR
+            const img = document.createElement("a-image");
+            img.setAttribute("src", e.target.result);
+            img.setAttribute("position", "0 0 0");
+            img.setAttribute("rotation", "0 0 0");
+            img.setAttribute("scale", "2 2 2");
+            container.appendChild(img);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    </script>
+  </body>
+</html>
